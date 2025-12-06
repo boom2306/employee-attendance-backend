@@ -1,0 +1,18 @@
+{
+  "name": "web-tech-backend",
+  "version": "1.0.0",
+  "description": "Backend for Internet and Web Technologies course",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.6",
+    "jsonwebtoken": "^9.0.0",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.0.3"
+  }
+}
