@@ -1,23 +1,25 @@
-// server.js
 require('dotenv').config();
 const express = require('express');
 const cookieParser = require('cookie-parser');
 
-// Import database connection (this creates tables)
+// Import database
 require('./utils/database');
 
 // Import routes
 const authRoutes = require('./routes/authRoutes');
+const employeeRoutes = require('./routes/employeeRoutes');
+const attendanceRoutes = require('./routes/attendanceRoutes');
+const departmentRoutes = require('./routes/departmentRoutes');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5000;
 
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// Simple logging middleware
+// Logging middleware
 app.use((req, res, next) => {
   console.log(`${new Date().toISOString()} - ${req.method} ${req.url}`);
   next();
@@ -25,12 +27,15 @@ app.use((req, res, next) => {
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/employees', employeeRoutes);
+app.use('/api/attendance', attendanceRoutes);
+app.use('/api/departments', departmentRoutes);
 
-// Health check endpoint
+// Health check
 app.get('/health', (req, res) => {
   res.json({ 
     status: 'OK', 
-    message: 'Server is running',
+    service: 'Employee Attendance Tracker',
     timestamp: new Date().toISOString() 
   });
 });
@@ -48,8 +53,9 @@ app.use((err, req, res, next) => {
 
 // Start server
 app.listen(PORT, () => {
-  console.log(`✅ Server running on http://localhost:${PORT}`);
+  console.log(`✅ Attendance Tracker running on http://localhost:${PORT}`);
   console.log(`📊 Health check: http://localhost:${PORT}/health`);
-  console.log(`🔐 Auth endpoints: http://localhost:${PORT}/api/auth/register`);
-  console.log(`🔐 Auth endpoints: http://localhost:${PORT}/api/auth/login`);
+  console.log(`👤 Register admin: POST http://localhost:${PORT}/api/auth/register`);
+  console.log(`👥 Add employees: POST http://localhost:${PORT}/api/employees`);
+  console.log(`⏰ Check-in: POST http://localhost:${PORT}/api/attendance/checkin`);
 });

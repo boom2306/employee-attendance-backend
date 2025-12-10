@@ -1,11 +1,9 @@
-// middleware/authMiddleware.js
 const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your_secret_key';
+const JWT_SECRET = process.env.JWT_SECRET;
 
 const authMiddleware = (req, res, next) => {
-  // Get token from cookie or Authorization header
   const token = req.cookies.token || req.headers.authorization?.split(' ')[1];
   
   if (!token) {

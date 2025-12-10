@@ -1,7 +1,7 @@
 {
-  "name": "web-tech-backend",
+  "name": "attendance-tracker",
   "version": "1.0.0",
-  "description": "Backend for Internet and Web Technologies course",
+  "description": "Employee Attendance Tracking System",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
