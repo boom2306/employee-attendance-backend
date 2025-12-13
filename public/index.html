@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">⏰ Attendance Tracker</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="auth.html">Login</a>
+            <a href="auth.html?register=true">Register</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header class="hero">
+            <h1>Employee Attendance Tracking System</h1>
+            <p>Track employee check-ins, check-outs, and generate reports easily</p>
+            <div class="hero-buttons">
+                <a href="auth.html" class="btn btn-primary">Login as Admin</a>
+                <a href="employee.html" class="btn btn-secondary">Employee Portal</a>
+            </div>
+        </header>
+
+        <section class="features">
+            <div class="feature-card">
+                <div class="feature-icon">👥</div>
+                <h3>Employee Management</h3>
+                <p>Add, view, and manage employee records</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⏰</div>
+                <h3>Attendance Tracking</h3>
+                <p>Real-time check-in/check-out with timestamps</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Reporting</h3>
+                <p>Generate daily and monthly attendance reports</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏢</div>
+                <h3>Department Management</h3>
+                <p>Organize employees by departments</p>
+            </div>
+        </section>
+
+        <section class="api-info">
+            <h2>API Endpoints Available</h2>
+            <div class="api-grid">
+                <div class="api-card">
+                    <h4>👥 Employees</h4>
+                    <code>POST /api/employees</code>
+                    <code>GET /api/employees</code>
+                    <code>GET /api/employees/:id</code>
+                </div>
+                <div class="api-card">
+                    <h4>⏰ Attendance</h4>
+                    <code>POST /api/attendance/checkin</code>
+                    <code>POST /api/attendance/checkout</code>
+                    <code>GET /api/attendance/daily</code>
+                </div>
+                <div class="api-card">
+                    <h4>📊 Reports</h4>
+                    <code>GET /api/attendance/report/monthly</code>
+                    <code>GET /api/attendance/employee/:id</code>
+                </div>
+                <div class="api-card">
+                    <h4>🏢 Departments</h4>
+                    <code>POST /api/departments</code>
+                    <code>GET /api/departments</code>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>Backend running on: <code>http://localhost:5000</code></p>
+            <p>Test the API directly: <a href="http://localhost:5000/health" target="_blank">Health Check</a></p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

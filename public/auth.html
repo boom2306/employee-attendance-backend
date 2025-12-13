@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Attendance System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #5a67d8;
+        }
+        .switch {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+        .switch a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .back {
+            text-align: center;
+            margin-top: 15px;
+        }
+        .back a {
+            color: #666;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="title">Login</h1>
+        <form id="authForm">
+            <div class="form-group" id="emailGroup" style="display: none;">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="Enter your email">
+            </div>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter password" required>
+            </div>
+            <button type="submit" id="submitBtn">Login</button>
+        </form>
+        <div class="switch">
+            <span id="switchText">Don't have an account? </span>
+            <a href="#" id="switchLink">Register</a>
+        </div>
+        <div class="back">
+            <a href="/">← Back to Home</a>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Toggle between login/register
+        const urlParams = new URLSearchParams(window.location.search);
+        const isRegister = urlParams.has('register');
+        
+        const title = document.getElementById('title');
+        const submitBtn = document.getElementById('submitBtn');
+        const switchText = document.getElementById('switchText');
+        const switchLink = document.getElementById('switchLink');
+        const emailGroup = document.getElementById('emailGroup');
+        
+        if (isRegister) {
+            title.textContent = 'Register';
+            submitBtn.textContent = 'Register';
+            switchText.textContent = 'Already have an account? ';
+            switchLink.textContent = 'Login';
+            switchLink.href = '/auth';
+            emailGroup.style.display = 'block';
+        } else {
+            switchLink.href = '/auth?register=true';
+        }
+        
+        switchLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (isRegister) {
+                window.location.href = '/auth';
+            } else {
+                window.location.href = '/auth?register=true';
+            }
+        });
+    </script>
+</body>
+</html>

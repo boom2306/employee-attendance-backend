@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Portal - Attendance Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">⏰ Employee Portal</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="#" id="logoutBtn">Logout</a>
+        </div>
+    </nav>
+
+    <div class="employee-portal">
+        <div class="employee-card">
+            <div class="employee-avatar">JD</div>
+            <h2>John Doe</h2>
+            <p>Employee Code: <strong>EMP001</strong></p>
+            <p>Position: <strong>Software Developer</strong></p>
+            <p>Department: <strong>IT Department</strong></p>
+            
+            <div class="attendance-controls">
+                <button onclick="employeeCheckIn()" class="btn btn-success" id="checkinBtn">
+                    📍 Check In
+                </button>
+                <button onclick="employeeCheckOut()" class="btn btn-danger" id="checkoutBtn" disabled>
+                    🏠 Check Out
+                </button>
+            </div>
+            
+            <div id="attendanceStatus" style="margin-top: 1rem;">
+                <!-- Status will be shown here -->
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>My Attendance Summary</h3>
+            <div class="summary" id="employeeSummary" style="display: flex; gap: 2rem; margin-bottom: 2rem;">
+                <!-- Filled by JavaScript -->
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Status</th>
+                            <th>Late Minutes</th>
+                            <th>Overtime Minutes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeeAttendanceTable">
+                        <!-- Filled by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // For demo, using employee ID 1
+        const currentEmployeeId = 1;
+        
+        // Check current attendance status
+        async function checkCurrentStatus() {
+            try {
+                const today = new Date().toISOString().split('T')[0];
+                const attendance = await window.api.getEmployeeAttendance(currentEmployeeId);
+                
+                const todayRecord = attendance.attendance.find(record => 
+                    record.date === today
+                );
+                
+                const checkinBtn = document.getElementById('checkinBtn');
+                const checkoutBtn = document.getElementById('checkoutBtn');
+                const statusDiv = document.getElementById('attendanceStatus');
+                
+                if (todayRecord) {
+                    if (todayRecord.check_out) {
+                        // Already checked out
+                        checkinBtn.disabled = true;
+                        checkoutBtn.disabled = true;
+                        statusDiv.innerHTML = `
+                            <p style="color: #48bb78; font-weight: bold;">
+                                ✅ Today's attendance completed<br>
+                                Check-in: ${todayRecord.check_in}<br>
+                                Check-out: ${todayRecord.check_out}<br>
+                                Status: ${todayRecord.status}
+                            </p>
+                        `;
+                    } else {
+                        // Checked in but not out
+                        checkinBtn.disabled = true;
+                        checkoutBtn.disabled = false;
+                        statusDiv.innerHTML = `
+                            <p style="color: #4299e1; font-weight: bold;">
+                                ⏳ Currently checked in since ${todayRecord.check_in}<br>
+                                Status: ${todayRecord.status}
+                            </p>
+                        `;
+                    }
+                } else {
+                    // Not checked in today
+                    checkinBtn.disabled = false;
+                    checkoutBtn.disabled = true;
+                    statusDiv.innerHTML = `
+                        <p style="color: #718096;">
+                            Ready to check in for today
+                        </p>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Failed to check status:', error);
+            }
+        }
+        
+        // Employee check-in
+        async function employeeCheckIn() {
+            try {
+                await window.api.checkIn(currentEmployeeId, 'Morning shift');
+                window.api.showToast('Checked in successfully!', 'success');
+                await checkCurrentStatus();
+                await loadEmployeeAttendance();
+            } catch (error) {
+                console.error('Check-in failed:', error);
+            }
+        }
+        
+        // Employee check-out
+        async function employeeCheckOut() {
+            try {
+                await window.api.checkOut(currentEmployeeId);
+                window.api.showToast('Checked out successfully!', 'success');
+                await checkCurrentStatus();
+                await loadEmployeeAttendance();
+            } catch (error) {
+                console.error('Check-out failed:', error);
+            }
+        }
+        
+        // Load employee attendance
+        async function loadEmployeeAttendance() {
+            try {
+                const attendance = await window.api.getEmployeeAttendance(currentEmployeeId);
+                
+                // Display summary
+                const summaryDiv = document.getElementById('employeeSummary');
+                if (summaryDiv) {
+                    summaryDiv.innerHTML = `
+                        <div class="summary-item">
+                            <h4>${attendance.summary.totalDays || 0}</h4>
+                            <p>Total Days</p>
+                        </div>
+                        <div class="summary-item">
+                            <h4>${attendance.summary.presentDays || 0}</h4>
+                            <p>Present Days</p>
+                        </div>
+                        <div class="summary-item">
+                            <h4>${attendance.summary.lateDays || 0}</h4>
+                            <p>Late Days</p>
+                        </div>
+                        <div class="summary-item">
+                            <h4>${attendance.summary.totalOvertimeHours || 0}</h4>
+                            <p>Overtime Hours</p>
+                        </div>
+                    `;
+                }
+                
+                // Display table
+                const tbody = document.getElementById('employeeAttendanceTable');
+                if (tbody) {
+                    tbody.innerHTML = '';
+                    
+                    if (attendance.attendance && attendance.attendance.length > 0) {
+                        attendance.attendance.forEach(record => {
+                            const row = document.createElement('tr');
+                            const statusClass = `status-${record.status}`;
+                            row.innerHTML = `
+                                <td>${new Date(record.date).toLocaleDateString()}</td>
+                                <td>${record.check_in || '-'}</td>
+                                <td>${record.check_out || '-'}</td>
+                                <td><span class="status-badge ${statusClass}">${record.status}</span></td>
+                                <td>${record.late_minutes || 0}</td>
+                                <td>${record.overtime_minutes || 0}</td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Failed to load attendance:', error);
+            }
+        }
+        
+        // Initialize employee portal
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Check auth
+            if (!window.getToken()) {
+                window.location.href = 'auth.html';
+                return;
+            }
+            
+            // Load data
+            await checkCurrentStatus();
+            await loadEmployeeAttendance();
+        });
+    </script>
+</body>
+</html>

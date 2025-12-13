@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Attendance Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dashboard">
+    <nav class="navbar">
+        <div class="logo">⏰ Admin Dashboard</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="#" id="logoutBtn">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-header">
+        <h2>Attendance Management System</h2>
+        <div class="dashboard-nav">
+            <a href="#employees" class="active">Employees</a>
+            <a href="#attendance">Attendance</a>
+            <a href="#departments">Departments</a>
+            <a href="#reports">Reports</a>
+        </div>
+    </div>
+
+    <div class="dashboard-content">
+        <!-- Employees Section -->
+        <section id="employees" class="section">
+            <h3>Employee Management</h3>
+            
+            <div class="form-grid">
+                <input type="text" id="empCode" placeholder="Employee Code (EMP001)" required>
+                <input type="text" id="firstName" placeholder="First Name" required>
+                <input type="text" id="lastName" placeholder="Last Name" required>
+                <input type="email" id="empEmail" placeholder="Email" required>
+                <input type="text" id="empPosition" placeholder="Position">
+                <input type="date" id="hireDate">
+                <select id="departmentSelect">
+                    <option value="">Select Department</option>
+                </select>
+                <button onclick="addNewEmployee()" class="btn btn-primary">Add Employee</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Employee Code</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Position</th>
+                            <th>Hire Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeesTable">
+                        <!-- Filled by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Attendance Section -->
+        <section id="attendance" class="section" style="display: none;">
+            <h3>Today's Attendance</h3>
+            
+            <div class="summary" id="attendanceSummary" style="display: flex; gap: 2rem; margin-bottom: 2rem;">
+                <!-- Filled by JavaScript -->
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Employee Code</th>
+                            <th>Name</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Status</th>
+                            <th>Late Minutes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTable">
+                        <!-- Filled by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div style="margin-top: 2rem;">
+                <h4>Manual Attendance Entry</h4>
+                <div class="form-grid">
+                    <select id="manualEmployee">
+                        <option value="">Select Employee</option>
+                    </select>
+                    <input type="date" id="manualDate" value="">
+                    <input type="time" id="manualCheckin">
+                    <input type="time" id="manualCheckout">
+                    <select id="manualStatus">
+                        <option value="present">Present</option>
+                        <option value="late">Late</option>
+                        <option value="absent">Absent</option>
+                    </select>
+                    <button onclick="markManualAttendance()" class="btn btn-secondary">Mark Attendance</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Departments Section -->
+        <section id="departments" class="section" style="display: none;">
+            <h3>Department Management</h3>
+            
+            <div class="form-grid">
+                <input type="text" id="deptName" placeholder="Department Name" required>
+                <button onclick="createNewDepartment()" class="btn btn-primary">Add Department</button>
+            </div>
+
+            <div class="table-container" style="margin-top: 2rem;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Department Name</th>
+                            <th>Employee Count</th>
+                            <th>Created Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="departmentsTable">
+                        <!-- Filled by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="section" style="display: none;">
+            <h3>Monthly Report Generator</h3>
+            
+            <div class="form-grid">
+                <select id="reportMonth">
+                    <option value="1">January</option>
+                    <option value="2">February</option>
+                    <option value="3">March</option>
+                    <option value="4">April</option>
+                    <option value="5">May</option>
+                    <option value="6">June</option>
+                    <option value="7">July</option>
+                    <option value="8">August</option>
+                    <option value="9">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                </select>
+                <input type="number" id="reportYear" placeholder="Year" value="2024" min="2000" max="2100">
+                <button onclick="generateReport()" class="btn btn-primary">Generate Report</button>
+            </div>
+
+            <div id="reportOutput" style="margin-top: 2rem;">
+                <!-- Report will be displayed here -->
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Tab navigation
+        document.querySelectorAll('.dashboard-nav a').forEach(tab => {
+            tab.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Update active tab
+                document.querySelectorAll('.dashboard-nav a').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show corresponding section
+                document.querySelectorAll('.section').forEach(section => {
+                    section.style.display = 'none';
+                });
+                
+                const targetId = this.getAttribute('href').substring(1);
+                document.getElementById(targetId).style.display = 'block';
+            });
+        });
+        
+        // Set today's date
+        document.getElementById('manualDate').value = new Date().toISOString().split('T')[0];
+        
+        // Load departments for dropdown
+        async function loadDepartmentsDropdown() {
+            try {
+                const departments = await window.api.getDepartments();
+                const select = document.getElementById('departmentSelect');
+                const employeeSelect = document.getElementById('manualEmployee');
+                
+                select.innerHTML = '<option value="">Select Department</option>';
+                employeeSelect.innerHTML = '<option value="">Select Employee</option>';
+                
+                departments.forEach(dept => {
+                    const option = document.createElement('option');
+                    option.value = dept.id;
+                    option.textContent = dept.name;
+                    select.appendChild(option);
+                });
+                
+                // Also load employees for manual attendance
+                const employees = await window.api.getEmployees();
+                employees.forEach(emp => {
+                    const option = document.createElement('option');
+                    option.value = emp.id;
+                    option.textContent = `${emp.employee_code} - ${emp.first_name} ${emp.last_name}`;
+                    employeeSelect.appendChild(option);
+                });
+                
+            } catch (error) {
+                console.error('Failed to load dropdowns:', error);
+            }
+        }
+        
+        // Add new employee
+        async function addNewEmployee() {
+            const employeeData = {
+                employee_code: document.getElementById('empCode').value,
+                first_name: document.getElementById('firstName').value,
+                last_name: document.getElementById('lastName').value,
+                email: document.getElementById('empEmail').value,
+                position: document.getElementById('empPosition').value,
+                hire_date: document.getElementById('hireDate').value,
+                department_id: document.getElementById('departmentSelect').value || null
+            };
+            
+            if (!employeeData.employee_code || !employeeData.first_name || !employeeData.last_name || !employeeData.email) {
+                window.api.showToast('Please fill required fields', 'error');
+                return;
+            }
+            
+            try {
+                await window.api.addEmployee(employeeData);
+                
+                // Clear form
+                document.getElementById('empCode').value = '';
+                document.getElementById('firstName').value = '';
+                document.getElementById('lastName').value = '';
+                document.getElementById('empEmail').value = '';
+                document.getElementById('empPosition').value = '';
+                document.getElementById('hireDate').value = '';
+                document.getElementById('departmentSelect').value = '';
+                
+                // Refresh employees list
+                const employees = await window.api.getEmployees();
+                displayEmployees(employees);
+                
+            } catch (error) {
+                console.error('Failed to add employee:', error);
+            }
+        }
+        
+        // Create new department
+        async function createNewDepartment() {
+            const name = document.getElementById('deptName').value;
+            if (!name) {
+                window.api.showToast('Department name required', 'error');
+                return;
+            }
+            
+            try {
+                await window.api.createDepartment(name);
+                document.getElementById('deptName').value = '';
+                
+                // Refresh departments
+                const departments = await window.api.getDepartments();
+                displayDepartments(departments);
+                loadDepartmentsDropdown();
+                
+            } catch (error) {
+                console.error('Failed to create department:', error);
+            }
+        }
+        
+        // Mark manual attendance
+        async function markManualAttendance() {
+            const attendanceData = {
+                employee_id: document.getElementById('manualEmployee').value,
+                date: document.getElementById('manualDate').value,
+                check_in: document.getElementById('manualCheckin').value,
+                check_out: document.getElementById('manualCheckout').value,
+                status: document.getElementById('manualStatus').value
+            };
+            
+            if (!attendanceData.employee_id || !attendanceData.date || !attendanceData.status) {
+                window.api.showToast('Employee, date and status required', 'error');
+                return;
+            }
+            
+            try {
+                await window.api.markAttendance(attendanceData);
+                
+                // Clear form
+                document.getElementById('manualEmployee').value = '';
+                document.getElementById('manualCheckin').value = '';
+                document.getElementById('manualCheckout').value = '';
+                
+                // Refresh attendance
+                const todayAttendance = await window.api.getDailyAttendance();
+                displayDailyAttendance(todayAttendance);
+                
+            } catch (error) {
+                console.error('Failed to mark attendance:', error);
+            }
+        }
+        
+        // Generate report
+        async function generateReport() {
+            const month = document.getElementById('reportMonth').value;
+            const year = document.getElementById('reportYear').value;
+            
+            if (!month || !year) {
+                window.api.showToast('Month and year required', 'error');
+                return;
+            }
+            
+            try {
+                const report = await window.api.generateMonthlyReport(month, year);
+                displayReport(report);
+            } catch (error) {
+                console.error('Failed to generate report:', error);
+            }
+        }
+        
+        function displayReport(report) {
+            const output = document.getElementById('reportOutput');
+            
+            let html = `
+                <div class="summary" style="display: flex; gap: 2rem; margin-bottom: 2rem;">
+                    <div class="summary-item">
+                        <h4>${report.summary.totalEmployees}</h4>
+                        <p>Total Employees</p>
+                    </div>
+                    <div class="summary-item">
+                        <h4>${report.summary.totalPresentDays}</h4>
+                        <p>Present Days</p>
+                    </div>
+                    <div class="summary-item">
+                        <h4>${report.summary.totalAbsentDays}</h4>
+                        <p>Absent Days</p>
+                    </div>
+                    <div class="summary-item">
+                        <h4>${report.summary.totalOvertimeHours}</h4>
+                        <p>Overtime Hours</p>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee Code</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Total Days</th>
+                                <th>Present Days</th>
+                                <th>Late Days</th>
+                                <th>Absent Days</th>
+                                <th>Overtime (min)</th>
+                                <th>Attendance %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            report.employees.forEach(emp => {
+                const attendancePercent = emp.total_days > 0 
+                    ? ((emp.present_days / emp.total_days) * 100).toFixed(2) + '%'
+                    : 'N/A';
+                
+                html += `
+                    <tr>
+                        <td>${emp.employee_code}</td>
+                        <td>${emp.employee_name}</td>
+                        <td>${emp.department}</td>
+                        <td>${emp.total_days}</td>
+                        <td>${emp.present_days}</td>
+                        <td>${emp.late_days}</td>
+                        <td>${emp.absent_days}</td>
+                        <td>${emp.total_overtime_minutes || 0}</td>
+                        <td>${attendancePercent}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            output.innerHTML = html;
+        }
+        
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Check auth
+            if (!window.getToken()) {
+                window.location.href = 'auth.html';
+                return;
+            }
+            
+            // Load initial data
+            await loadDashboardData();
+            await loadDepartmentsDropdown();
+            
+            // Display functions for use in HTML
+            window.displayEmployees = displayEmployees;
+            window.displayDepartments = displayDepartments;
+            window.displayDailyAttendance = displayDailyAttendance;
+        });
+    </script>
+</body>
+</html>
